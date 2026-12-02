@@ -1,0 +1,7 @@
+{% load static %}
+<header class="site-header">
+    <a href="{% url 'home' %}" class="logo">
+        <img src="{% static 'images/logo-white.png' %}" alt="BugBooru">
+    </a>
+    {% include 'common/navbar.html' %}
+</header>

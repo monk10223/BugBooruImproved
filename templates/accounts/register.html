@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %} Registration {% endblock %}
+
+{% block content %}
+    <div class="form">
+        <h2>Register</h2>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Register</button>
+        </form>
+        <p>Have an account? <a href="{% url 'login' %}">Click here</a></p>
+    </div>
+{% endblock %}

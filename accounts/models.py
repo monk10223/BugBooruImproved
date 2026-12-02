@@ -1,3 +1,6 @@
+import os
+
+from PIL import Image, ImageOps
 from django.contrib.auth import get_user_model
 from django.db import models
 
@@ -21,6 +24,16 @@ class Profile(models.Model):
         related_name='favorited_by',
         blank=True,
     )
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+
+        if self.avatar and os.path.exists(self.avatar.path):
+            img_path = self.avatar.path
+            with Image.open(img_path) as img:
+                img = ImageOps.exif_transpose(img)
+                img = ImageOps.fit(img, (256, 256), Image.Resampling.LANCZOS)
+                img.save(img_path)
 
     def __str__(self):
         return f"{self.user.username}"

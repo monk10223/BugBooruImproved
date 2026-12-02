@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="form">
+    <h2>Edit Profile</h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Changes</button>
+        <a href="{% url 'profile-details' profile.pk %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}
