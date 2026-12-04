@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static tags%}
+
+{% block title %}Users - BugBooru{% endblock %}
+
+{% block content %}
+<div class="users-page">
+    <h2>Users</h2>
+
+    <div class="user-grid">
+        {% for profile in profiles %}
+            <a href="{% url 'profile-details' profile.pk %}" class="user-card">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ profile.user.username }}'s avatar" class="user-card-avatar">
+                {% else %}
+                    <img src="{% static 'images/default-avatar.png' %}" alt="Default avatar" class="user-card-avatar">
+                {% endif %}
+
+                <div class="user-card-info">
+                    <strong>{{ profile.user.username }}</strong>
+                    <span class="meta">
+                        Posts: {{ profile.posts_count | compact_number}} &middot; Comments: {{ profile.comments_count | compact_number}}
+                    </span>
+                </div>
+            </a>
+        {% empty %}
+            <p class="meta">No users found.</p>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+            <span class="meta">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

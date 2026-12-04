@@ -1,8 +1,15 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import redirect_to_login
 from django.db.models import Count
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse, reverse_lazy
+from django.views import View
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
+from django.views.generic.edit import FormMixin
 
-from posts.forms import SearchForm
+from bugbooruimproved.mixins import AuthorOrAdminMixin
+from comments.forms import CommentForm
+from posts.forms import SearchForm, PostCreateForm, PostEditForm
 from posts.models import Post
 from tags.models import Tag
 
@@ -35,17 +42,87 @@ class PostListView(ListView):
         return context
 
 
-class PostCreateView(CreateView):
-    pass
+class PostDetailView(FormMixin, DetailView):
+    model = Post
+    template_name = 'posts/post-details.html'
+    context_object_name = 'post'
+    form_class = CommentForm
+
+    def get_queryset(self):
+        return super().get_queryset().select_related('author__user')
+
+    def get_success_url(self):
+        return reverse('post-details', kwargs={'pk': self.object.pk})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['comments'] = (
+            self.object.comments
+            .select_related('author__user')
+            .order_by('-created_at')
+        )
+        return context
+
+    def post(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+
+        self.object = self.get_object()
+        form = self.get_form()
+        if form.is_valid():
+            return self.form_valid(form)
+        return self.form_invalid(form)
+
+    def form_valid(self, form):
+        comment = form.save(commit=False)
+        comment.post = self.object
+        comment.author = self.request.user.profile
+        comment.save()
+        return super().form_valid(form)
 
 
-class PostDetailView(DetailView):
-    pass
+class PostCreateView(LoginRequiredMixin, CreateView):
+    model = Post
+    template_name = 'posts/post-create.html'
+    form_class = PostCreateForm
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user.profile
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse('post-details', kwargs={'pk': self.object.pk})
 
 
-class PostEditView(UpdateView):
-    pass
+class PostEditView(LoginRequiredMixin, UpdateView):
+    model = Post
+    template_name = 'posts/post-edit.html'
+    form_class = PostEditForm
+
+    def get_success_url(self):
+        return reverse('post-details', kwargs={'pk': self.object.pk})
 
 
-class PostDeleteView(DeleteView):
-    pass
+class PostDeleteView(AuthorOrAdminMixin, DeleteView):
+    model = Post
+    template_name = 'posts/post-delete.html'
+    context_object_name = 'post'
+    success_url = reverse_lazy('post-list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['tags'] = ', '.join(t.name for t in self.object.tags.all())
+        return context
+
+
+class PostFavoriteToggleView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        profile = request.user.profile
+
+        if profile.favorites.filter(pk=post.pk).exists():
+            profile.favorites.remove(post)
+        else:
+            profile.favorites.add(post)
+
+        return redirect('post-details', pk=post.pk)

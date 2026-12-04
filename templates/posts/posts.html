@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-
+{% load tags %}
 {% block title %}Posts - BugBooru{% endblock %}
 
 {% block content %}
@@ -14,7 +14,7 @@
         {% for tag in sidebar_tags %}
             <div>
                 <a href="?query={{ tag.name|urlencode }}">{{ tag.name }}</a>
-                <span class="count">{{ tag.post_count }}</span>
+                <span class="count">{{ tag.post_count | compact_number}}</span>
             </div>
         {% empty %}
             <p>No tags.</p>

@@ -6,13 +6,13 @@
 <div class="form">
     <h2>Delete Account</h2>
     <p>
-        Are you sure you want to permanently delete <strong>{{ profile.user.username }}</strong>?
+        Are you sure you want to permanently delete <strong>{{ profile.user.username }}</strong>
         This will also delete all of your uploaded posts and cannot be undone.
     </p>
 
     <form method="post">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Yes, Delete My Account</button>
+        <button type="submit" class="btn btn-danger">Delete Account</button>
         <a href="{% url 'profile-details' profile.pk %}" class="btn">Cancel</a>
     </form>
 </div>

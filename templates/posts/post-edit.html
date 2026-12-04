@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit tags - BugBooru{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2>Edit tags</h2>
+
+    <img src="{{ object.image.url }}" alt="Post {{ object.pk }}" class="preview">
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save tags</button>
+        <a href="{% url 'post-details' object.pk %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

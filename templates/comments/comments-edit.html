@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit comment - BugBooru{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2>Edit comment</h2>
+
+    <p class="meta">
+        By <strong>{{ object.author.user.username }}</strong>
+        &middot; {{ object.created_at|date:"Y-m-d H:i" }}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save</button>
+        <a href="{% url 'post-details' object.post_id %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

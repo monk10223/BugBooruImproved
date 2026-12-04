@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static tags %}
 
 {% block title %}{{ profile.user.username }}{% endblock %}
 
@@ -14,7 +14,9 @@
 
         <div class="profile-info">
             <h2>{{ profile.user.username }}</h2>
-            <p class="profile-meta">Joined {{ profile.user.date_joined|date:"F j, Y" }}</p>
+            <p class="profile-meta">
+                Joined {{ profile.user.date_joined|date:"F j, Y" }} &middot; Comments: {{ profile.comments.count | compact_number }}
+            </p>
 
             {% if profile.bio %}
                 <p class="profile-bio">{{ profile.bio }}</p>
@@ -30,19 +32,19 @@
     </header>
 
     <section class="profile-posts">
-            <h3>Uploaded Posts ({{ profile.posts.count }})</h3>
+        <h3>Uploaded Posts ({{ profile.posts.count }})</h3>
 
-            <div class="post-grid">
-                {% for post in profile.posts.all %}
-                    <article class="post-card">
-                        <a href="{% url 'post-detail' post.pk %}">
-                            <img src="{% if post.thumbnail %}{{ post.thumbnail.url }}{% else %}{{ post.image.url }}{% endif %}" alt="Post #{{ post.pk }}" loading="lazy">
-                        </a>
-                    </article>
-                {% empty %}
-                    <p>No posts uploaded yet.</p>
-                {% endfor %}
-            </div>
+        <div class="post-grid">
+            {% for post in profile.posts.all %}
+                <article class="post-card">
+                    <a href="{% url 'post-details' post.pk %}">
+                        <img src="{% if post.thumbnail %}{{ post.thumbnail.url }}{% else %}{{ post.image.url }}{% endif %}" alt="Post #{{ post.pk }}" loading="lazy">
+                    </a>
+                </article>
+            {% empty %}
+                <p>No posts uploaded yet.</p>
+            {% endfor %}
+        </div>
     </section>
 
     <section class="profile-favorites">
@@ -51,7 +53,7 @@
         <div class="post-grid">
             {% for post in profile.favorites.all %}
                 <article class="post-card">
-                    <a href="{% url 'post-detail' post.pk %}">
+                    <a href="{% url 'post-details' post.pk %}">
                         <img src="{{ post.image.url }}" alt="Post #{{ post.pk }}" loading="lazy">
                     </a>
                 </article>
