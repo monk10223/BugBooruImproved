@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import redirect_to_login
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect
@@ -9,8 +9,8 @@ from django.views.generic.edit import FormMixin
 
 from bugbooruimproved.mixins import AuthorOrAdminMixin
 from comments.forms import CommentForm
-from posts.forms import SearchForm, PostCreateForm, PostEditForm
-from posts.models import Post
+from posts.forms import SearchForm, PostCreateForm, PostEditForm, ReportCreateForm, ReportResolveForm
+from posts.models import Post, Report
 from tags.models import Tag
 
 
@@ -126,3 +126,37 @@ class PostFavoriteToggleView(LoginRequiredMixin, View):
             profile.favorites.add(post)
 
         return redirect('post-details', pk=post.pk)
+
+
+class ReportCreateView(LoginRequiredMixin, CreateView):
+    model = Report
+    form_class = ReportCreateForm
+    template_name = 'posts/report-create.html'
+
+    def form_valid(self, form):
+        form.instance.post = get_object_or_404(Post, pk=self.kwargs['pk'])
+        form.instance.reporter = self.request.user.profile
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse('post-details', kwargs={'pk': self.kwargs['pk']})
+
+
+class ReportListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
+    model = Report
+    template_name = 'posts/report-list.html'
+    context_object_name = 'reports'
+    queryset = Report.objects.select_related('post', 'reporter__user').order_by('is_resolved', '-created_at')
+
+    def test_func(self):
+        return self.request.user.is_staff or self.request.user.is_superuser
+
+
+class ReportResolveView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    model = Report
+    form_class = ReportResolveForm
+    template_name = 'posts/report-resolve.html'
+    success_url = reverse_lazy('report-list')
+
+    def test_func(self):
+        return self.request.user.is_staff or self.request.user.is_superuser

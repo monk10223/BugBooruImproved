@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}403 Forbidden - BugBooru{% endblock %}
+
+{% block content %}
+<div class="form">
+    <h2>403 - Forbidden</h2>
+    <p>You do not have permission to access this page.</p>
+    <a href="{% url 'post-list' %}" class="btn">Back to posts</a>
+</div>
+{% endblock %}

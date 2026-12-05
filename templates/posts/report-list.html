@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="form">
+    <h2>Reports</h2>
+    {% for report in reports %}
+        <div>
+            <p>
+                <a href="{% url 'post-details' report.post.pk %}">Post #{{ report.post.pk }}</a>
+                — {{ report.get_reason_display }}
+                (by {{ report.reporter.user.username }})
+                {% if report.is_resolved %}[Resolved]{% endif %}
+            </p>
+            <a href="{% url 'report-resolve' report.pk %}" class="btn">Review</a>
+        </div>
+        <hr>
+    {% empty %}
+        <p>No reports.</p>
+    {% endfor %}
+</div>
+{% endblock %}

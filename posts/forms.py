@@ -1,6 +1,6 @@
 from django import forms
 
-from posts.models import Post
+from posts.models import Post, Report
 from tags.models import Tag
 from tags.tools import parse_tags
 from tags.validators import validate_tags
@@ -57,3 +57,39 @@ class PostEditForm(PostCreateForm):
         self.fields['tags'].widget = forms.Textarea(attrs={'rows': 3})
         names = [tag.name for tag in self.instance.tags.all()]
         self.initial['tags'] = ', '.join(names)
+
+
+class ReportCreateForm(forms.ModelForm):
+    class Meta:
+        model = Report
+        fields = ['reason', 'details']
+        widgets = {
+            'details': forms.Textarea(attrs={'rows': 3, 'maxlength': 200}),
+        }
+        labels = {
+            'reason': 'Reason',
+            'details': 'Details',
+        }
+        help_texts = {
+            'details': 'Optional (max 200 characters).',
+        }
+        error_messages = {
+            'reason': {'required': 'Select a reason.'},
+        }
+
+
+class ReportResolveForm(forms.ModelForm):
+    class Meta:
+        model = Report
+        fields = ['reason', 'details', 'is_resolved']
+        widgets = {
+            'details': forms.Textarea(attrs={'rows': 3, 'maxlength': 200, 'readonly': True}),
+        }
+        labels = {
+            'is_resolved': 'Resolved',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['reason'].disabled = True
+        self.fields['details'].disabled = True

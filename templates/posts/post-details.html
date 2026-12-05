@@ -33,6 +33,9 @@
                 </form>
             </div>
             <div><a href="{% url 'post-edit' post.pk %}">Edit tags</a></div>
+            {% if user.profile != post.author %}
+                            <div><a href="{% url 'post-report' post.pk %}">Report post</a></div>
+                        {% endif %}
             {% if user.profile == post.author or user.is_staff or user.is_superuser %}
                 <div><a href="{% url 'post-delete' post.pk %}">Delete post</a></div>
             {% endif %}
