@@ -149,7 +149,7 @@ class ReportListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     queryset = Report.objects.select_related('post', 'reporter__user').order_by('is_resolved', '-created_at')
 
     def test_func(self):
-        return self.request.user.is_staff or self.request.user.is_superuser
+        return self.request.user.profile.is_admin
 
 
 class ReportResolveView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
@@ -159,4 +159,4 @@ class ReportResolveView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     success_url = reverse_lazy('report-list')
 
     def test_func(self):
-        return self.request.user.is_staff or self.request.user.is_superuser
+        return self.request.user.profile.is_admin

@@ -40,5 +40,13 @@ class Profile(models.Model):
                 img = ImageOps.fit(img, (256, 256), Image.Resampling.LANCZOS)
                 img.save(img_path)
 
+    @property
+    def is_admin(self):
+        return (
+                self.user.is_staff
+                or self.user.is_superuser
+                or self.user.groups.filter(name='Admins').exists()
+        )
+
     def __str__(self):
         return f"{self.user.username}"

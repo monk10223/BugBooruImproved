@@ -55,7 +55,7 @@ class ProfileDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 
     def test_func(self):
         user = self.request.user
-        return user == self.get_object().user or user.is_staff or user.is_superuser
+        return user == self.get_object().user or user.profile.is_admin
 
     def form_valid(self, form):
         user = self.object.user

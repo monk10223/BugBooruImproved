@@ -38,7 +38,8 @@ PROJECT_APPS = [
     "api",
     "posts",
     "comments",
-    "tags"
+    "tags",
+    "rest_framework",
 ]
 
 INSTALLED_APPS = [
@@ -142,4 +143,11 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
 }

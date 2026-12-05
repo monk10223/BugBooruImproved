@@ -36,7 +36,7 @@
             {% if user.profile != post.author %}
                             <div><a href="{% url 'post-report' post.pk %}">Report post</a></div>
                         {% endif %}
-            {% if user.profile == post.author or user.is_staff or user.is_superuser %}
+            {% if user.profile == post.author or user.profile.is_admin %}
                 <div><a href="{% url 'post-delete' post.pk %}">Delete post</a></div>
             {% endif %}
         {% endif %}
@@ -67,7 +67,7 @@
                     </p>
                     <p>{{ comment.text }}</p>
                     {% if user.is_authenticated %}
-                        {% if user.profile == comment.author or user.is_staff or user.is_superuser %}
+                        {% if user.profile == comment.author or user.profile.is_admin %}
                             <p class="comment-actions">
                                 {% if user.profile == comment.author %}
                                     <a href="{% url 'comment-edit' comment.pk %}">Edit</a>

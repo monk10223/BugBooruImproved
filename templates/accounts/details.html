@@ -23,12 +23,14 @@
             {% endif %}
         </div>
 
-        {% if request.user == profile.user %}
-            <div class="profile-actions">
-                <a href="{% url 'profile-edit' profile.pk %}" class="btn">Edit Profile</a>
-                <a href="{% url 'profile-delete' profile.pk %}" class="btn btn-danger">Delete Account</a>
-            </div>
-        {% endif %}
+        {% if request.user == profile.user or request.user.profile.is_admin %}
+                    <div class="profile-actions">
+                        {% if request.user == profile.user %}
+                            <a href="{% url 'profile-edit' profile.pk %}" class="btn">Edit Profile</a>
+                        {% endif %}
+                        <a href="{% url 'profile-delete' profile.pk %}" class="btn btn-danger">Delete Account</a>
+                    </div>
+                {% endif %}
     </header>
 
     <section class="profile-posts">

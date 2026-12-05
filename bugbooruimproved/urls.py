@@ -30,6 +30,7 @@ urlpatterns = [
     path('posts/', include('posts.urls')),
     path('comments/', include('comments.urls')),
     path('tags/', include('tags.urls')),
+    path('api/', include('api.urls')),
 ]
 
 if settings.DEBUG:
