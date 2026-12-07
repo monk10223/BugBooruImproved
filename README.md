@@ -2,8 +2,15 @@
 
 A tag-based image board built with Django and Django REST Framework. Users upload images, tag them, search by tags, comment, favourite and report posts. Moderators resolve reports from a dedicated page. Thumbnails are generated and old reports are cleaned up in the background with Celery.
 
+**Live demo:** http://16.170.111.11/
 
 
+## Demo accounts
+
+| Role | Username | Password |
+|---|---|---|
+| Admin | `admin` | `wadiyatalkinabeet` |
+| Regular user | `regularuser` | `badabingbadabong123` |
 
 ## Features
 
